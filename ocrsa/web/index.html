@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OCRSA — قارئ المستندات العربية</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='8' fill='%230d9488'/%3E%3Cpath d='M9.5 11h13M9.5 16h9.5M9.5 21h6.5' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='21.5' cy='21' r='2.5' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Offline Lucide open-source icon sprite (ISC License, 24x24, zero CDN) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" x2="12" y1="3" y2="15"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/><path d="M12 5v14"/>
+    </symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/>
+    </symbol>
+    <symbol id="i-layout-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="7" height="7" x="3" y="3" rx="1"/>
+      <rect width="7" height="7" x="14" y="3" rx="1"/>
+      <rect width="7" height="7" x="14" y="14" rx="1"/>
+      <rect width="7" height="7" x="3" y="14" rx="1"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/>
+      <path d="m21 21-4.3-4.3"/>
+    </symbol>
+    <symbol id="i-message-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+    </symbol>
+    <symbol id="i-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>
+    </symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 10v6"/><path d="M9 13h6"/>
+      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+    </symbol>
+    <symbol id="i-folder-input" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1"/>
+      <path d="M2 13h10"/><path d="m9 16 3-3-3-3"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2"/><path d="M12 20v2"/>
+      <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+      <path d="M2 12h2"/><path d="M20 12h2"/>
+      <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+      <path d="M2 12h20"/>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+    </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+    </symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m15 18-6-6 6-6"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 18 6-6-6-6"/>
+    </symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m18 15-6-6-6 6"/>
+    </symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m6 9 6 6 6-6"/>
+    </symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/>
+      <line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/>
+    </symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/>
+      <line x1="8" x2="14" y1="11" y2="11"/>
+    </symbol>
+    <symbol id="i-maximize-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+      <line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>
+    </symbol>
+    <symbol id="i-move-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 8 22 12 18 16"/><polyline points="6 8 2 12 6 16"/>
+      <line x1="2" x2="22" y1="12" y2="12"/>
+    </symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/>
+      <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>
+      <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>
+      <path d="m2 2 20 20"/>
+    </symbol>
+    <symbol id="i-more-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+    </symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+    </symbol>
+    <symbol id="i-rotate-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+    </symbol>
+    <symbol id="i-sliders-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/>
+      <line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/>
+      <line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/>
+      <line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/>
+      <line x1="16" x2="16" y1="18" y2="22"/>
+    </symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>
+    </symbol>
+    <symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="6 3 20 12 6 21 6 3"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+    </symbol>
+    <symbol id="i-clipboard-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+      <path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>
+    </symbol>
+    <symbol id="i-trash-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+      <line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>
+    </symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+      <path d="m15 5 4 4"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </symbol>
+    <symbol id="i-check-circle-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-alert-triangle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/>
+      <path d="M12 9v4"/><path d="M12 17h.01"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+    </symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+      <path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>
+    </symbol>
+    <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+      <circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+    </symbol>
+    <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/>
+      <path d="M3 9h18"/><path d="M3 15h18"/>
+    </symbol>
+    <symbol id="i-merge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m8 6 4-4 4 4"/><path d="M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22"/>
+      <path d="m20 22-5-5"/>
+    </symbol>
+    <symbol id="i-arrow-down-to-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/>
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/>
+      <path d="m21.854 2.147-10.94 10.939"/>
+    </symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/>
+      <path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/>
+      <path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/>
+    </symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+    </symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+      <path d="M20 3v4"/><path d="M22 5h-4"/>
+    </symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>
+    </symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/>
+      <path d="M8.5 16.429a5 5 0 0 1 7 0"/>
+    </symbol>
+    <symbol id="i-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 3h6v6"/><path d="M10 14 21 3"/>
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+    </symbol>
+    <symbol id="i-corner-down-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>
+    </symbol>
+    <symbol id="i-command" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>
+    </symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 7v14"/>
+      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+    </symbol>
+    <symbol id="i-files" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 7h-3a2 2 0 0 1-2-2V2"/><path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"/>
+      <path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"/>
+    </symbol>
+    <symbol id="i-panel-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>
+    </symbol>
+    <symbol id="i-hard-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="22" x2="2" y1="12" y2="12"/>
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+      <line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>
+    </symbol>
+  </svg>
+
+  <div id="app" class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#ocrsa-grad)" />
+            <path d="M9.5 11h13M9.5 16h9.5M9.5 21h6.5" stroke="#fff" stroke-width="2.3" stroke-linecap="round" />
+            <circle cx="21.5" cy="21" r="2.4" fill="#fff" />
+            <defs>
+              <linearGradient id="ocrsa-grad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2dd4bf" />
+                <stop offset="0.5" stop-color="#14b8a6" />
+                <stop offset="1" stop-color="#0f766e" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>OCRSA</strong>
+          <span class="brand-sub" data-i18n="brand_sub">استوديو المستندات</span>
+        </div>
+      </div>
+
+      <button class="btn-upload" id="btn-upload-trigger">
+        <svg class="ico ico-lg"><use href="#i-upload"/></svg>
+        <span data-i18n="upload">رفع ملفات</span>
+      </button>
+      <input type="file" id="file-input" multiple accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp,.webp" hidden />
+
+      <button class="cmd-trigger" id="btn-cmd-trigger" type="button" title="Ctrl+K">
+        <svg class="ico ico-md"><use href="#i-search"/></svg>
+        <span data-i18n="quick_find">بحث سريع…</span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+
+      <nav class="nav-list" aria-label="Primary">
+        <button class="nav-item active" data-view="library">
+          <svg class="ico ico-lg"><use href="#i-layout-grid"/></svg>
+          <span data-i18n="nav_library">المكتبة</span>
+          <span class="nav-count" id="nav-doc-count">0</span>
+        </button>
+        <button class="nav-item" data-view="search">
+          <svg class="ico ico-lg"><use href="#i-search"/></svg>
+          <span data-i18n="nav_search">بحث</span>
+        </button>
+        <button class="nav-item" data-view="ask">
+          <svg class="ico ico-lg"><use href="#i-message-square"/></svg>
+          <span data-i18n="nav_ask">اسأل</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg class="ico ico-lg"><use href="#i-settings"/></svg>
+          <span data-i18n="nav_settings">الإعدادات</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-head">
+          <span data-i18n="folders">المجلدات</span>
+          <button class="icon-btn icon-btn-sm" id="btn-new-folder" data-i18n-title="new_folder" title="مجلد جديد">
+            <svg class="ico ico-sm"><use href="#i-folder-plus"/></svg>
+          </button>
+        </div>
+        <div id="folder-list" class="folder-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-card" id="sidebar-engine-pill">
+          <div class="status-card-top">
+            <span class="dot"></span>
+            <span class="status-engine" id="sidebar-engine-name">…</span>
+          </div>
+          <span class="status-hw" id="sidebar-hw">local</span>
+        </div>
+        <div class="footer-actions">
+          <button class="pill-btn" id="btn-theme" data-i18n-title="theme_toggle" title="المظهر">
+            <svg class="ico ico-md" id="theme-icon"><use href="#i-sun"/></svg>
+            <span id="theme-label">فاتح</span>
+          </button>
+          <button class="pill-btn" id="btn-lang" data-i18n-title="lang_toggle" title="اللغة">
+            <svg class="ico ico-md"><use href="#i-globe"/></svg>
+            <span id="lang-label">EN</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Library View -->
+      <section class="view active" id="view-library">
+        <header class="view-header">
+          <div class="view-title-block">
+            <div class="title-line">
+              <h1 id="lib-heading">كل المستندات</h1>
+              <span class="count-pill" id="lib-count-pill">0</span>
+            </div>
+            <p class="subtitle" data-i18n="lib_sub">كل شيء يعمل محليًا على جهازك — اسحب ملفات PDF أو صور في أي مكان.</p>
+          </div>
+          <div class="header-actions">
+            <div class="search-field">
+              <svg class="ico ico-sm"><use href="#i-search"/></svg>
+              <input type="search" id="lib-filter" data-i18n-placeholder="filter_docs" placeholder="تصفية المستندات…" />
+            </div>
+            <button class="btn-secondary" id="btn-read-unread" hidden>
+              <svg class="ico ico-sm"><use href="#i-play"/></svg>
+              <span id="btn-read-unread-label">اقرأ غير المقروء</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="lib-toolbar">
+          <div class="filter-pills" id="lib-status-pills">
+            <button class="filter-pill active" data-filter="all" data-i18n="filter_all">الكل</button>
+            <button class="filter-pill" data-filter="done" data-i18n="filter_done">مقروء</button>
+            <button class="filter-pill" data-filter="pending" data-i18n="filter_pending">غير مقروء</button>
+          </div>
+          <button class="pill-btn pill-ghost" id="btn-select-all" hidden>
+            <svg class="ico ico-sm"><use href="#i-check-circle-2"/></svg>
+            <span data-i18n="select_all">تحديد الكل</span>
+          </button>
+        </div>
+
+        <div id="doc-grid" class="doc-grid"></div>
+
+        <div id="lib-empty" class="empty-state" hidden>
+          <div class="empty-icon">
+            <svg class="ico"><use href="#i-files"/></svg>
+          </div>
+          <h3 data-i18n="empty_title">لا توجد مستندات بعد</h3>
+          <p data-i18n="empty_desc">اسحب ملف PDF أو صورة هنا أو اضغط «رفع ملفات» للبدء.</p>
+          <button class="btn-primary empty-cta" id="btn-empty-upload">
+            <svg class="ico ico-md"><use href="#i-upload"/></svg>
+            <span data-i18n="upload">رفع ملفات</span>
+          </button>
+        </div>
+
+        <!-- Floating Multi-select Action Bar -->
+        <div id="selection-bar" class="selection-bar" hidden>
+          <span class="sel-count" id="sel-count">0 محدد</span>
+          <div class="sel-sep"></div>
+          <button class="sel-btn" id="btn-sel-search">
+            <svg class="ico ico-sm"><use href="#i-search"/></svg>
+            <span data-i18n="search_selected">بحث في المحدد</span>
+          </button>
+          <button class="sel-btn" id="btn-sel-ask">
+            <svg class="ico ico-sm"><use href="#i-message-square"/></svg>
+            <span data-i18n="ask_selected">اسأل المحدد</span>
+          </button>
+          <div class="dropdown drop-up">
+            <button class="sel-btn" id="btn-sel-move">
+              <svg class="ico ico-sm"><use href="#i-folder-input"/></svg>
+              <span data-i18n="move_to_folder">نقل إلى مجلد</span>
+            </button>
+            <div class="dropdown-menu" id="sel-move-menu" hidden></div>
+          </div>
+          <div class="sel-sep"></div>
+          <button class="sel-btn sel-clear" id="btn-sel-clear" data-i18n-title="clear_selection" title="إلغاء التحديد">
+            <svg class="ico ico-sm"><use href="#i-x"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Document Studio View -->
+      <section class="view view-studio" id="view-doc">
+        <header class="studio-bar">
+          <div class="studio-left">
+            <button class="icon-btn back-btn" id="btn-doc-back" data-i18n-title="back_library" title="العودة للمكتبة">
+              <svg class="ico ico-md"><use href="#i-arrow-right"/></svg>
+            </button>
+            <div class="doc-title-wrap">
+              <strong id="studio-title">Document</strong>
+              <span class="save-indicator" id="save-status"></span>
+              <button class="warn-badge" id="warn-badge" type="button" hidden>
+                <svg class="ico ico-xs"><use href="#i-alert-triangle"/></svg>
+                <span id="warn-badge-text"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="studio-tools">
+            <div class="stepper" role="group" aria-label="Page navigation">
+              <button class="icon-btn" id="btn-page-prev" data-i18n-title="prev_page" title="الصفحة السابقة">
+                <svg class="ico ico-md dir-flip-rtl"><use href="#i-chevron-left"/></svg>
+              </button>
+              <span id="studio-page-label" class="tabular">1 / 1</span>
+              <button class="icon-btn" id="btn-page-next" data-i18n-title="next_page" title="الصفحة التالية">
+                <svg class="ico ico-md dir-flip-rtl"><use href="#i-chevron-right"/></svg>
+              </button>
+            </div>
+
+            <div class="tool-group zoom-group" role="group" aria-label="Zoom">
+              <button class="icon-btn" id="btn-zoom-out" data-i18n-title="zoom_out" title="تصغير">
+                <svg class="ico ico-md"><use href="#i-zoom-out"/></svg>
+              </button>
+              <button class="zoom-readout tabular" id="btn-zoom-reset" type="button" data-i18n-title="fit_page" title="ملاءمة الصفحة">100%</button>
+              <button class="icon-btn" id="btn-zoom-fit" data-i18n-title="fit_page" title="ملاءمة الصفحة">
+                <svg class="ico ico-md"><use href="#i-maximize-2"/></svg>
+              </button>
+              <button class="icon-btn" id="btn-zoom-in" data-i18n-title="zoom_in" title="تكبير">
+                <svg class="ico ico-md"><use href="#i-zoom-in"/></svg>
+              </button>
+            </div>
+
+            <button class="icon-btn active" id="btn-boxes-toggle" data-i18n-title="toggle_boxes" title="إظهار / إخفاء مربعات القراءة (B)">
+              <svg class="ico ico-md" id="boxes-icon"><use href="#i-eye"/></svg>
+            </button>
+
+            <button class="icon-btn" id="btn-find-toggle" data-i18n-title="find_in_doc" title="بحث داخل المستند (Ctrl+F)">
+              <svg class="ico ico-md"><use href="#i-search"/></svg>
+            </button>
+
+            <div class="dropdown">
+              <button class="pill-btn" id="btn-tools-menu" data-i18n-title="tools" title="أدوات">
+                <svg class="ico ico-md"><use href="#i-more-horizontal"/></svg>
+                <span data-i18n="tools">أدوات</span>
+              </button>
+              <div class="dropdown-menu" id="tools-menu" hidden>
+                <button id="btn-rot-left">
+                  <svg class="ico ico-sm"><use href="#i-rotate-ccw"/></svg>
+                  <span data-i18n="rotate_left">تدوير لليسار</span>
+                </button>
+                <button id="btn-rot-right">
+                  <svg class="ico ico-sm"><use href="#i-rotate-cw"/></svg>
+                  <span data-i18n="rotate_right">تدوير لليمين</span>
+                </button>
+                <button id="btn-deskew">
+                  <svg class="ico ico-sm"><use href="#i-sliders-horizontal"/></svg>
+                  <span data-i18n="deskew">تعديل الميلان</span>
+                </button>
+                <div class="menu-sep"></div>
+                <button id="btn-crop-toggle">
+                  <svg class="ico ico-sm"><use href="#i-crop"/></svg>
+                  <span data-i18n="read_area">قراءة منطقة محددة</span>
+                </button>
+                <button id="btn-reread-page">
+                  <svg class="ico ico-sm"><use href="#i-refresh-cw"/></svg>
+                  <span data-i18n="reread_page">إعادة قراءة الصفحة</span>
+                </button>
+                <button id="btn-zoom-fit-width">
+                  <svg class="ico ico-sm"><use href="#i-move-horizontal"/></svg>
+                  <span data-i18n="fit_width">ملاءمة العرض</span>
+                </button>
+                <button id="btn-zoom-actual">
+                  <svg class="ico ico-sm"><use href="#i-scan"/></svg>
+                  <span data-i18n="actual_size">الحجم الفعلي (100%)</span>
+                </button>
+                <div class="menu-sep"></div>
+                <button id="btn-copy-page">
+                  <svg class="ico ico-sm"><use href="#i-copy"/></svg>
+                  <span data-i18n="copy_page_text">نسخ نص الصفحة</span>
+                </button>
+                <button id="btn-copy-all">
+                  <svg class="ico ico-sm"><use href="#i-clipboard-list"/></svg>
+                  <span data-i18n="copy_all_text">نسخ كل نص المستند</span>
+                </button>
+                <div class="menu-sep"></div>
+                <button id="btn-ask-this">
+                  <svg class="ico ico-sm"><use href="#i-message-square"/></svg>
+                  <span data-i18n="ask_doc">اسأل عن المستند</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="dropdown">
+              <button class="btn-secondary-sm" id="btn-export-menu">
+                <svg class="ico ico-md"><use href="#i-download"/></svg>
+                <span data-i18n="export">تصدير</span>
+              </button>
+              <div class="dropdown-menu" id="export-menu" hidden>
+                <label class="menu-check">
+                  <input type="checkbox" id="chk-redact" />
+                  <svg class="ico ico-sm"><use href="#i-shield"/></svg>
+                  <span data-i18n="redact">إخفاء البيانات الشخصية</span>
+                </label>
+                <div class="menu-sep"></div>
+                <button data-fmt="docx"><svg class="ico ico-sm"><use href="#i-file-text"/></svg><span>Word (.docx)</span></button>
+                <button data-fmt="xlsx"><svg class="ico ico-sm"><use href="#i-table"/></svg><span>Excel (.xlsx)</span></button>
+                <button data-fmt="pdf"><svg class="ico ico-sm"><use href="#i-book-open"/></svg><span>Searchable PDF (.pdf)</span></button>
+                <button data-fmt="md"><svg class="ico ico-sm"><use href="#i-file-text"/></svg><span>Markdown (.md)</span></button>
+                <button data-fmt="txt"><svg class="ico ico-sm"><use href="#i-file-text"/></svg><span>Plain Text (.txt)</span></button>
+                <button data-fmt="json"><svg class="ico ico-sm"><use href="#i-terminal"/></svg><span>JSON (.json)</span></button>
+                <button data-fmt="html"><svg class="ico ico-sm"><use href="#i-globe"/></svg><span>HTML (.html)</span></button>
+              </div>
+            </div>
+
+            <button class="btn-primary-sm" id="btn-read-doc">
+              <svg class="ico ico-md"><use href="#i-play"/></svg>
+              <span data-i18n="read">اقرأ</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="find-bar" id="find-bar" hidden>
+          <svg class="ico ico-sm find-ico"><use href="#i-search"/></svg>
+          <input type="search" id="find-input" data-i18n-placeholder="find_placeholder" placeholder="ابحث داخل هذا المستند…" />
+          <span class="muted tabular" id="find-count"></span>
+          <button class="icon-btn" id="find-prev" title="Previous">
+            <svg class="ico ico-sm"><use href="#i-chevron-up"/></svg>
+          </button>
+          <button class="icon-btn" id="find-next" title="Next">
+            <svg class="ico ico-sm"><use href="#i-chevron-down"/></svg>
+          </button>
+          <button class="icon-btn" id="find-close" title="Close">
+            <svg class="ico ico-sm"><use href="#i-x"/></svg>
+          </button>
+        </div>
+
+        <div class="crop-banner" id="crop-banner" hidden>
+          <div class="crop-banner-msg">
+            <svg class="ico ico-sm"><use href="#i-crop"/></svg>
+            <span data-i18n="crop_banner">اسحب مربعًا على الصفحة لقراءة تلك المنطقة</span>
+          </div>
+          <button class="pill-btn" id="btn-crop-cancel" data-i18n="cancel">إلغاء</button>
+        </div>
+
+        <div class="job-banner" id="studio-job" hidden>
+          <div class="job-text">
+            <span id="studio-job-msg"></span>
+            <span id="studio-job-pct" class="tabular"></span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="studio-job-bar"></div></div>
+        </div>
+
+        <div class="studio-body" id="studio-body">
+          <div class="thumbs-rail" id="thumbs-rail"></div>
+
+          <div class="canvas-pane" id="canvas-pane">
+            <div class="page-stage" id="page-stage">
+              <img id="page-img" alt="page" draggable="false" />
+              <svg id="bbox-layer" class="bbox-layer"></svg>
+              <div id="crop-overlay" class="crop-overlay" hidden></div>
+            </div>
+            <div class="canvas-hint" id="canvas-hint" hidden></div>
+          </div>
+
+          <div class="split-resizer" id="split-resizer" role="separator" aria-orientation="vertical" data-i18n-title="resize_pane" title="اسحب لتغيير العرض (نقر مزدوج لإعادة الضبط)">
+            <span class="split-grip"></span>
+          </div>
+
+          <aside class="blocks-pane" id="blocks-pane">
+            <div class="blocks-pane-head">
+              <span class="blocks-pane-title" data-i18n="extracted_blocks">المحتوى المستخرج</span>
+              <span class="blocks-count tabular" id="blocks-count">0</span>
+            </div>
+            <div id="blocks-list" class="blocks-list"></div>
+            <button class="btn-add-block" id="btn-add-block">
+              <svg class="ico ico-sm"><use href="#i-plus"/></svg>
+              <span data-i18n="add_block">إضافة جزء نصي</span>
+            </button>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Search View -->
+      <section class="view view-centered" id="view-search">
+        <div class="centered-wrap">
+          <div class="hero-head">
+            <h1 data-i18n="search_heading">ابحث في كل مستنداتك</h1>
+            <p class="subtitle" data-i18n="search_sub">بحث عربي ذكي يتجاهل التشكيل والهمزات ويتسامح مع الأخطاء الإملائية.</p>
+          </div>
+          <form class="spotlight" id="search-form">
+            <svg class="ico ico-lg"><use href="#i-search"/></svg>
+            <input type="search" id="search-input" data-i18n-placeholder="search_placeholder" placeholder="ابحث عن كلمة أو عبارة أو رقم…" />
+            <button type="submit" class="btn-primary-sm" data-i18n="search_btn">بحث</button>
+          </form>
+          <div id="search-scope-chips" class="scope-chips"></div>
+          <div id="search-meta" class="muted meta-line"></div>
+          <div id="search-results" class="result-list"></div>
+        </div>
+      </section>
+
+      <!-- Ask View -->
+      <section class="view view-centered" id="view-ask">
+        <div class="chat-shell">
+          <div class="chat-header">
+            <div>
+              <h1 data-i18n="ask_heading">اسأل مستنداتك</h1>
+              <div class="ask-scope-row" id="ask-scope-row">
+                <span class="badge-subtle" id="ask-scope-badge">كل المستندات</span>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button class="pill-btn" id="btn-new-chat" hidden>
+                <svg class="ico ico-sm"><use href="#i-plus"/></svg>
+                <span data-i18n="new_chat">محادثة جديدة</span>
+              </button>
+              <button class="pill-btn" id="btn-ask-settings">
+                <svg class="ico ico-sm"><use href="#i-settings"/></svg>
+                <span data-i18n="configure_llm">إعداد النموذج</span>
+              </button>
+            </div>
+          </div>
+          <div class="info-banner">
+            <svg class="ico ico-sm"><use href="#i-info"/></svg>
+            <span data-i18n="ask_optional_note">ملاحظة: نموذج المحادثة اختياري تمامًا ولا يُنزَّل تلقائيًا. إذا كنت تستخدم وكيل ذكاء اصطناعي (MCP) فسيجيب مباشرة.</span>
+          </div>
+          <div id="chat-thread" class="chat-thread">
+            <div class="chat-empty" id="chat-empty">
+              <svg class="ico"><use href="#i-sparkles"/></svg>
+              <p data-i18n="ask_empty">اسأل أي سؤال حول مستنداتك المقروءة وستحصل على إجابات موثقة بأرقام الصفحات.</p>
+            </div>
+          </div>
+          <form class="chat-composer" id="ask-form">
+            <input type="text" id="ask-input" data-i18n-placeholder="ask_placeholder" placeholder="اكتب سؤالك عن المستندات…" />
+            <button type="submit" class="btn-primary-sm" id="btn-ask-send">
+              <svg class="ico ico-sm"><use href="#i-send"/></svg>
+              <span data-i18n="send">إرسال</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Settings View -->
+      <section class="view view-centered" id="view-settings">
+        <div class="settings-wrap">
+          <div class="hero-head">
+            <h1 data-i18n="settings_heading">الإعدادات</h1>
+            <div class="hw-pill" id="settings-hw-summary">
+              <svg class="ico ico-sm"><use href="#i-cpu"/></svg>
+              <span id="settings-hw-text">…</span>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="card-head-row">
+              <svg class="ico ico-md card-ico"><use href="#i-zap"/></svg>
+              <div class="card-head-text">
+                <h2 data-i18n="engine_section">محرك القراءة</h2>
+                <p class="muted" data-i18n="engine_section_sub">يتم اختيار النسخة المناسبة لجهازك تلقائيًا (Q4 أو Q8).</p>
+              </div>
+              <button type="button" class="btn-secondary-sm card-head-action" id="btn-add-custom-engine">
+                <svg class="ico ico-sm"><use href="#i-plus"/></svg>
+                <span data-i18n="add_custom_engine">إضافة نموذج مخصص</span>
+              </button>
+            </div>
+            <div id="engine-cards" class="engine-cards"></div>
+          </div>
+
+          <div class="settings-card">
+            <div class="card-head-row">
+              <svg class="ico ico-md card-ico"><use href="#i-sliders-horizontal"/></svg>
+              <div>
+                <h2 data-i18n="reading_section">الجهاز والقراءة</h2>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="cfg-hw-mode" data-i18n="hw_mode">وضع الجهاز</label>
+              <select id="cfg-hw-mode">
+                <option value="auto" data-i18n="hw_auto">تلقائي (مستحسن)</option>
+                <option value="high">High (10+ GB GPU)</option>
+                <option value="medium">Medium (6–8 GB GPU)</option>
+                <option value="lite">Lite (Laptop GPU)</option>
+                <option value="cpu">CPU Only</option>
+              </select>
+            </div>
+            <label class="switch-row">
+              <input type="checkbox" id="cfg-check-marks" />
+              <span data-i18n="check_marks">تمييز الأجزاء غير المؤكدة (إيقافه يسرّع القراءة 25–45٪)</span>
+            </label>
+            <div class="form-row">
+              <label for="cfg-low-conf" data-i18n="low_conf">حد الثقة (%)</label>
+              <input type="number" id="cfg-low-conf" min="50" max="99" value="85" />
+            </div>
+            <label class="switch-row">
+              <input type="checkbox" id="cfg-auto-deskew" />
+              <span data-i18n="auto_deskew">تعديل ميلان الصور الممسوحة تلقائيًا قبل القراءة</span>
+            </label>
+          </div>
+
+          <div class="settings-card">
+            <div class="card-head-row">
+              <svg class="ico ico-md card-ico"><use href="#i-terminal"/></svg>
+              <div>
+                <h2 data-i18n="agent_section">وكيل الذكاء الاصطناعي ومشاركة المكتب</h2>
+                <p class="muted" data-i18n="mcp_note">انسخ هذا الإعداد إلى Claude أو Cursor أو Hermes أو Antigravity:</p>
+              </div>
+            </div>
+            <pre class="code-box" id="mcp-json"></pre>
+            <div class="row-actions">
+              <button class="btn-secondary-sm" id="btn-copy-mcp">
+                <svg class="ico ico-sm"><use href="#i-copy"/></svg>
+                <span data-i18n="copy_mcp">نسخ إعداد MCP</span>
+              </button>
+              <div class="lan-chip">
+                <svg class="ico ico-sm"><use href="#i-wifi"/></svg>
+                <span id="lan-hint"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <div class="card-head-row">
+              <svg class="ico ico-md card-ico"><use href="#i-message-square"/></svg>
+              <div>
+                <h2 data-i18n="llm_section">نموذج المحادثة لميزة «اسأل» (اختياري)</h2>
+                <p class="muted" data-i18n="llm_sub">استخدم LM Studio أو Ollama أو أي خادم متوافق مع OpenAI — أو نموذج GGUF محلي.</p>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="cfg-llm-mode" data-i18n="llm_mode">الوضع</label>
+              <select id="cfg-llm-mode">
+                <option value="external">External API / LM Studio / Ollama</option>
+                <option value="builtin">Built-in (.gguf)</option>
+              </select>
+            </div>
+            <div id="llm-ext-fields">
+              <div class="form-row">
+                <label for="cfg-llm-url" data-i18n="llm_url">عنوان الخادم</label>
+                <input type="text" id="cfg-llm-url" placeholder="http://localhost:1234/v1" dir="ltr" />
+              </div>
+              <div class="form-row">
+                <label for="cfg-llm-model" data-i18n="llm_model">النموذج</label>
+                <input type="text" id="cfg-llm-model" placeholder="(optional)" dir="ltr" />
+              </div>
+              <div class="form-row">
+                <label for="cfg-llm-key" data-i18n="llm_api_key">مفتاح API (اختياري)</label>
+                <input type="password" id="cfg-llm-key" placeholder="sk-..." dir="ltr" />
+              </div>
+            </div>
+            <div id="llm-builtin-fields" hidden>
+              <div class="form-row">
+                <label for="cfg-llm-gguf">GGUF</label>
+                <input type="text" id="cfg-llm-gguf" placeholder="C:\path\to\model.gguf" dir="ltr" />
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-save-bar">
+            <button class="btn-primary" id="btn-save-settings">
+              <svg class="ico ico-md"><use href="#i-check"/></svg>
+              <span data-i18n="save">حفظ الإعدادات</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Ctrl+K Quick Command / Spotlight Modal -->
+  <div id="cmd-backdrop" class="modal-backdrop" hidden>
+    <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick search">
+      <div class="cmd-input-row">
+        <svg class="ico ico-lg"><use href="#i-search"/></svg>
+        <input type="text" id="cmd-input" data-i18n-placeholder="cmd_placeholder" placeholder="انتقل إلى مستند أو ابحث في النص أو نفّذ أمرًا…" autocomplete="off" />
+        <kbd class="cmd-esc">Esc</kbd>
+      </div>
+      <div class="cmd-results" id="cmd-results"></div>
+      <div class="cmd-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="cmd_nav">تنقل</span></span>
+        <span><kbd>↵</kbd> <span data-i18n="cmd_open">فتح</span></span>
+        <span><kbd>Esc</kbd> <span data-i18n="cmd_close">إغلاق</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Clean Dialog Modal (Create/Rename Folder, Delete Confirm) -->
+  <div id="dialog-backdrop" class="modal-backdrop" hidden>
+    <div class="dialog-modal" role="dialog" aria-modal="true">
+      <h3 id="dialog-title"></h3>
+      <p id="dialog-desc" class="muted" hidden></p>
+      <input type="text" id="dialog-input" class="dialog-input" hidden />
+      <div class="dialog-actions">
+        <button class="btn-secondary-sm" id="dialog-cancel" data-i18n="cancel">إلغاء</button>
+        <button class="btn-primary-sm" id="dialog-confirm">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom OCR Model Modal (BYO-OCR) -->
+  <div id="custom-engine-modal" class="modal-backdrop" hidden>
+    <div class="dialog-modal custom-engine-dialog" role="dialog" aria-modal="true" aria-labelledby="ce-title">
+      <div class="ce-head">
+        <div class="ce-head-left">
+          <div class="ce-badge-ico">
+            <svg class="ico ico-md"><use href="#i-plus"/></svg>
+          </div>
+          <div>
+            <h3 id="ce-title" data-i18n="custom_engine_title">إضافة نموذج قراءة مخصص</h3>
+            <p class="muted" data-i18n="custom_engine_sub">اربط خادم رؤية خارجي أو ملف GGUF محلي.</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn icon-btn-sm" id="btn-custom-close" data-i18n-title="cmd_close" title="إغلاق">
+          <svg class="ico ico-sm"><use href="#i-x"/></svg>
+        </button>
+      </div>
+
+      <div class="ce-field">
+        <label for="ce-name" data-i18n="custom_engine_name">الاسم</label>
+        <input type="text" id="ce-name" data-i18n-placeholder="custom_engine_name_ph" placeholder="Qwen2.5-VL (Ollama)" />
+      </div>
+
+      <div class="ce-field">
+        <label data-i18n="custom_engine_kind">النوع</label>
+        <div class="seg-toggle" role="tablist">
+          <button type="button" class="seg-btn active" data-ce-kind="api" role="tab" aria-selected="true">
+            <svg class="ico ico-sm"><use href="#i-globe"/></svg>
+            <span data-i18n="custom_kind_api">خادم رؤية API</span>
+          </button>
+          <button type="button" class="seg-btn" data-ce-kind="gguf" role="tab" aria-selected="false">
+            <svg class="ico ico-sm"><use href="#i-hard-drive"/></svg>
+            <span data-i18n="custom_kind_gguf">نموذج GGUF محلي</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="ce-api-fields" class="ce-group">
+        <div class="ce-field">
+          <label for="ce-url" data-i18n="custom_api_url">عنوان الخادم</label>
+          <input type="text" id="ce-url" placeholder="http://localhost:11434/v1" dir="ltr" />
+        </div>
+        <div class="ce-field">
+          <label for="ce-model" data-i18n="custom_api_model">اسم النموذج</label>
+          <input type="text" id="ce-model" placeholder="qwen2.5vl:7b" dir="ltr" />
+        </div>
+        <div class="ce-field">
+          <label for="ce-api-key" data-i18n="custom_api_key">مفتاح API (اختياري)</label>
+          <input type="password" id="ce-api-key" placeholder="sk-..." dir="ltr" />
+        </div>
+      </div>
+
+      <div id="ce-gguf-fields" class="ce-group" hidden>
+        <div class="ce-field">
+          <label for="ce-model-path" data-i18n="custom_model_path">ملف النموذج (.gguf)</label>
+          <input type="text" id="ce-model-path" placeholder="C:\models\model.gguf" dir="ltr" />
+        </div>
+        <div class="ce-field">
+          <label for="ce-mmproj-path" data-i18n="custom_mmproj_path">ملف الرؤية (mmproj .gguf)</label>
+          <input type="text" id="ce-mmproj-path" placeholder="C:\models\mmproj.gguf" dir="ltr" />
+        </div>
+      </div>
+
+      <div class="ce-field">
+        <label for="ce-prompt" data-i18n="custom_prompt">أمر القراءة (اختياري)</label>
+        <textarea id="ce-prompt" rows="3" data-i18n-placeholder="custom_prompt_ph" placeholder="اتركه فارغًا لاستخدام أمر القراءة الافتراضي."></textarea>
+      </div>
+
+      <div id="ce-error" class="ce-error" hidden></div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary-sm" id="btn-custom-cancel" data-i18n="cancel">إلغاء</button>
+        <button type="button" class="btn-primary-sm" id="btn-custom-save">
+          <svg class="ico ico-sm"><use href="#i-check"/></svg>
+          <span data-i18n="custom_save">إضافة النموذج</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Card Context Popover Menu -->
+  <div id="card-popover" class="card-popover" hidden></div>
+
+  <!-- Global Drag & Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-box">
+      <svg class="ico"><use href="#i-upload"/></svg>
+      <strong data-i18n="drop_here">أفلت الملفات هنا للرفع</strong>
+      <span class="muted">PDF, PNG, JPG, TIFF, WebP</span>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

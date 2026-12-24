@@ -1,0 +1,9 @@
+{
+  "_comment": "Run 'ocrsa agent-setup --target mcp' to emit this config with your exact local python.exe path (never pythonw.exe). Supports all 13 OCRSA MCP tools including add_custom_model. Run 'ocrsa guide' for the full agent workflow cheatsheet.",
+  "mcpServers": {
+    "ocrsa": {
+      "command": "python",
+      "args": ["-m", "ocrsa", "mcp"]
+    }
+  }
+}

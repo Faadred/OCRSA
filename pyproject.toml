@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocrsa"
+version = "0.2.0"
+description = "Local, open-source Arabic & bilingual document OCR for laptops, workstations, and AI agents."
+readme = "README.md"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Faadred" }]
+requires-python = ">=3.11"
+keywords = ["arabic", "ocr", "pdf", "mcp", "llama-cpp", "tables", "agent"]
+dependencies = [
+    "pillow",
+    "pypdfium2>=4.30",       # PDF pages -> images (Apache-2.0 / BSD)
+    "beautifulsoup4>=4.12",  # parse the HTML the OCR models write
+    "python-docx>=1.1",      # Word export
+    "openpyxl>=3.1",         # Excel export (tables)
+    "rapidfuzz>=3.9",        # fuzzy helpers
+    "huggingface_hub>=0.25", # model downloads
+    "pymupdf>=1.24",         # searchable-PDF export (AGPL-3.0: fine for open source)
+    "fonttools>=4.50",       # font subsetting for small searchable PDFs
+    "numpy>=2.0",            # meaning search: passage vectors
+]
+
+[project.urls]
+Homepage = "https://github.com/Faadred/OCRSA"
+Repository = "https://github.com/Faadred/OCRSA"
+Issues = "https://github.com/Faadred/OCRSA/issues"
+Models = "https://huggingface.co/datasets/Faadred/OCRSA-Models"
+
+[project.optional-dependencies]
+gui = ["pyside6-essentials>=6.8"]
+
+[project.scripts]
+ocrsa = "ocrsa.cli:main"
+
+[project.gui-scripts]
+ocrsa-gui = "ocrsa.ui.app:main"
+
+[dependency-groups]
+dev = ["pyside6-essentials>=6.8", "pytest>=8", "ruff>=0.6"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.setuptools.packages.find]
+include = ["ocrsa*"]
+
+[tool.setuptools.package-data]
+ocrsa = ["web/*", "ui/icons/*.svg"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".tools", ".venv", "models", "dist", "build"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,16 @@
+.venv/
+.tools/
+models/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+eval/runs/
+eval/public/
+data/
+vendor/
+unsloth_compiled_cache/
+train/data/
+.claude/
+dist/
+build/
+*.egg-info/
