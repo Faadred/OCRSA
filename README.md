@@ -55,8 +55,8 @@ ocrsa setup --preset fast --json
 
 Download from [**GitHub Releases**](https://github.com/Faadred/OCRSA/releases):
 
-- **Installer:** `OCRSA-0.2.0-Setup-win64-vulkan.exe` — standard Windows installer (adds Start Menu & optional Desktop shortcuts + optional `ocrsa-cli` on `PATH`; keeps your library & models on upgrade).
-- **Portable:** `OCRSA-0.2.0-Portable-win64-vulkan.zip` — unzip and double-click **`OCRSA.exe`** (Desktop App) or **`OCRSA-Web.exe`** (Local Web Studio).
+- **Installer:** `OCRSA-0.2.1-Setup-win64-vulkan.exe` — standard Windows installer (adds Start Menu & optional Desktop shortcuts + optional `ocrsa-cli` on `PATH`; keeps your library & models on upgrade).
+- **Portable:** `OCRSA-0.2.1-Portable-win64-vulkan.zip` — unzip and double-click **`OCRSA.exe`** (Desktop App) or **`OCRSA-Web.exe`** (Local Web Studio).
 
 Inside the release folder, **`ocrsa-cli.exe`** also provides the full CLI and MCP server for AI agents.
 

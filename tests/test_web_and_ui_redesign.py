@@ -1,6 +1,7 @@
 """Tests for simplified ui_engines(), mcp_python_exe(), and Web UI daemon endpoints."""
 
 import json
+import sys
 import threading
 import urllib.request
 from http.server import ThreadingHTTPServer
@@ -8,8 +9,9 @@ from pathlib import Path
 
 from PIL import Image
 
-from ocrsa import mcp_python_exe
-from ocrsa.daemon import make_handler
+from ocrsa import daemon as daemon_mod
+from ocrsa import ensure_stdio, mcp_python_exe
+from ocrsa.daemon import make_handler, run_daemon
 from ocrsa.document import Block, Document, Page
 from ocrsa.engines import ui_engines
 from ocrsa.hardware import HardwareInfo
@@ -122,3 +124,60 @@ def test_web_ui_static_and_rest_api(tmp_path: Path, monkeypatch):
         srv.shutdown()
         srv.server_close()
         mgr.unload_all()
+
+
+def test_ensure_stdio_replaces_none_streams(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("OCRSA_HOME", str(tmp_path))
+    monkeypatch.setattr(sys, "stdout", None)
+    monkeypatch.setattr(sys, "stderr", None)
+    ensure_stdio("web.log")
+    stream = sys.stdout
+    assert stream is not None and sys.stderr is stream
+    try:
+        sys.stdout.write("stdout line\n")
+        sys.stderr.write("stderr line\n")
+        stream.flush()
+    finally:
+        stream.close()
+    log_file = tmp_path / "logs" / "web.log"
+    content = log_file.read_text(encoding="utf-8")
+    assert "stdout line" in content and "stderr line" in content
+
+
+def test_run_daemon_and_log_message_safe_with_none_stderr(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("OCRSA_HOME", str(tmp_path))
+    monkeypatch.setattr(sys, "stderr", None)
+
+    class StubServer:
+        def __init__(self, _addr, _handler):
+            self.server_address = ("0.0.0.0", 8765)
+
+        def serve_forever(self):
+            pass
+
+        def server_close(self):
+            pass
+
+    monkeypatch.setattr(daemon_mod, "ThreadingHTTPServer", StubServer)
+    assert run_daemon(host="0.0.0.0", port=8765, open_browser=False) == 0
+
+    handler_cls = make_handler(ModelManager(idle_seconds=0), port=8765)
+    dummy = object.__new__(handler_cls)
+    dummy.client_address = ("127.0.0.1", 12345)
+    dummy.log_message("GET %s", "/")
+
+
+def test_run_daemon_opens_browser_when_already_running(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("OCRSA_HOME", str(tmp_path))
+
+    class BusyServer:
+        def __init__(self, _addr, _handler):
+            raise OSError("Address already in use")
+
+    opened: list[str] = []
+    monkeypatch.setattr(daemon_mod, "ThreadingHTTPServer", BusyServer)
+    monkeypatch.setattr(daemon_mod, "_daemon_healthy", lambda _port: True)
+    monkeypatch.setattr(daemon_mod.webbrowser, "open", lambda url: opened.append(url) or True)
+
+    assert run_daemon(port=8765, open_browser=True) == 0
+    assert opened == ["http://127.0.0.1:8765"]

@@ -3,7 +3,7 @@
 ;   .venv\Scripts\python tools\build_exe.py --backend vulkan --zip --installer
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.2.0"
+  #define MyAppVersion "0.2.1"
 #endif
 #ifndef MyBackend
   #define MyBackend "vulkan"

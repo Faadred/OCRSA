@@ -20,6 +20,7 @@ import tempfile
 import threading
 import time
 import urllib.parse
+import urllib.request
 import uuid
 import webbrowser
 from dataclasses import asdict
@@ -107,6 +108,26 @@ def _remove_daemon_info() -> None:
         daemon_info_path().unlink(missing_ok=True)
     except OSError:
         pass
+
+
+def _log(message: str) -> None:
+    stream = sys.stderr
+    if stream is None:
+        return
+    try:
+        stream.write(message)
+        stream.flush()
+    except (OSError, ValueError):
+        pass
+
+
+def _daemon_healthy(port: int) -> bool:
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=1.0) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return bool(data.get("ok"))
+    except (OSError, ValueError):
+        return False
 
 
 def local_lan_ip() -> str:
@@ -337,7 +358,7 @@ def make_handler(manager: ModelManager, token: str = "", host: str = "127.0.0.1"
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt: str, *args: Any) -> None:
-            sys.stderr.write(f"[ocrsa-daemon] {self.address_string()} - {fmt % args}\n")
+            _log(f"[ocrsa-daemon] {self.address_string()} - {fmt % args}\n")
 
         def _send_bytes(
             self, code: int, data: bytes, content_type: str, extra_headers: dict[str, str] | None = None
@@ -788,13 +809,21 @@ def run_daemon(
     open_browser: bool = False,
 ) -> int:
     manager = ModelManager(idle_seconds=idle_minutes * 60.0)
-    server = ThreadingHTTPServer((host, port), make_handler(manager, token=token, host=host, port=port))
+    try:
+        server = ThreadingHTTPServer((host, port), make_handler(manager, token=token, host=host, port=port))
+    except OSError:
+        if open_browser and port != 0 and _daemon_healthy(port):
+            url = f"http://127.0.0.1:{port}"
+            _log(f"OCRSA Web UI already running on {url}; opening browser.\n")
+            webbrowser.open(url)
+            return 0
+        raise
     actual_port = server.server_address[1]
     url = f"http://127.0.0.1:{actual_port}"
     _write_daemon_info(url, actual_port)
-    sys.stderr.write(f"OCRSA Web UI & daemon listening on {url} (idle unload: {idle_minutes:g} min)\n")
+    _log(f"OCRSA Web UI & daemon listening on {url} (idle unload: {idle_minutes:g} min)\n")
     if host == "0.0.0.0":
-        sys.stderr.write(f"Office LAN URL: http://{local_lan_ip()}:{actual_port}\n")
+        _log(f"Office LAN URL: http://{local_lan_ip()}:{actual_port}\n")
     if open_browser:
         threading.Timer(0.4, lambda: webbrowser.open(url)).start()
 

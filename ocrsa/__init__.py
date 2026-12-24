@@ -5,7 +5,7 @@ import shutil
 import sys
 from pathlib import Path
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 PROJECT_DIR = (
     Path(sys.executable).resolve().parent
@@ -21,6 +21,22 @@ def data_dir() -> Path:
     like Subloc).
     """
     return Path(os.environ.get("OCRSA_HOME") or PROJECT_DIR / "data")
+
+
+def ensure_stdio(log_name: str = "app.log") -> None:
+    """Ensure `sys.stdout` and `sys.stderr` are writable in windowed (`console=False`) builds."""
+    if sys.stdout is not None and sys.stderr is not None:
+        return
+    try:
+        log = data_dir() / "logs" / log_name
+        log.parent.mkdir(parents=True, exist_ok=True)
+        stream = log.open("a", encoding="utf-8", errors="replace", buffering=1)
+    except OSError:
+        stream = Path(os.devnull).open("w", encoding="utf-8", errors="replace")  # noqa: SIM115
+    if sys.stdout is None:
+        sys.stdout = stream
+    if sys.stderr is None:
+        sys.stderr = stream
 
 
 def llama_server_exe() -> Path:

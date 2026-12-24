@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ocrsa"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local, open-source Arabic & bilingual document OCR for laptops, workstations, and AI agents."
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }

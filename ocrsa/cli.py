@@ -121,6 +121,8 @@ def _reconfigure_utf8() -> None:
 
 def _emit_json(payload: Any) -> None:
     stream = _JSON_STREAM if _JSON_STREAM is not None else sys.stdout
+    if stream is None:
+        return
     stream.write(json.dumps(payload, ensure_ascii=False, indent=1) + "\n")
     stream.flush()
 
